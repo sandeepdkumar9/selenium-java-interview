@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview Q&A Hub</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f9f9f9; }
+    header { background: #2c3e50; color: #fff; padding: 20px; text-align: center; }
+    nav { background: #34495e; padding: 10px; text-align: center; }
+    nav a { color: #fff; margin: 0 15px; text-decoration: none; font-weight: bold; }
+    nav a:hover { text-decoration: underline; }
+    .container { padding: 20px; }
+    h2 { color: #2c3e50; }
+    .question { margin: 10px 0; padding: 10px; background: #fff; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .answer { margin-top: 5px; padding: 10px; background: #ecf0f1; border-left: 3px solid #2980b9; }
+    footer { background: #2c3e50; color: white; text-align: center; padding: 10px; margin-top: 20px; }
+  </style>
+  <!-- SheetJS -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    let excelData = {};
+
+    async function loadExcel() {
+      const response = await fetch("questions.xlsx");
+      const arrayBuffer = await response.arrayBuffer();
+      const workbook = XLSX.read(arrayBuffer, { type: "array" });
+
+      workbook.SheetNames.forEach(sheet => {
+        const sheetData = XLSX.utils.sheet_to_json(workbook.Sheets[sheet]);
+        excelData[sheet.toLowerCase()] = sheetData;
+      });
+    }
+
+    function loadCategory(category) {
+      const content = document.getElementById("content");
+      if (!excelData[category]) {
+        content.innerHTML = `<h2>No data found for ${category}</h2>`;
+        return;
+      }
+
+      content.innerHTML = `<h2>${category.toUpperCase()} Interview Questions</h2>`;
+      excelData[category].forEach(item => {
+        content.innerHTML += `
+          <div class="question">
+            <strong>Q: ${item.Question}</strong>
+            <div class="answer">${item.Answer}</div>
+          </div>`;
+      });
+    }
+
+    window.onload = loadExcel;
+  </script>
+</head>
+<body>
+  <header>
+    <h1>Interview Questions & Answers Hub</h1>
+    <p>Manual Testing | Selenium | Cucumber | Git & GitHub | TestNG | Java | API Testing</p>
+  </header>
+
+  <nav>
+    <a href="#" onclick="loadCategory('manual')">Manual Testing</a>
+    <a href="#" onclick="loadCategory('selenium')">Selenium Java</a>
+    <a href="#" onclick="loadCategory('cucumber')">BDD Cucumber</a>
+    <a href="#" onclick="loadCategory('git')">Git & GitHub</a>
+    <a href="#" onclick="loadCategory('testng')">TestNG</a>
+    <a href="#" onclick="loadCategory('java')">Java Programs</a>
+    <a href="#" onclick="loadCategory('api')">API Testing</a>
+  </nav>
+
+  <div class="container" id="content">
+    <h2>Welcome!</h2>
+    <p>Select a category above to view frequently asked interview questions and answers.</p>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Interview Q&A Hub</p>
+  </footer>
+</body>
+</html>
